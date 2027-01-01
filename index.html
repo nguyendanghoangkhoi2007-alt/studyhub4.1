@@ -1,0 +1,2469 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>STUDYHUB 2.0</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root{
+ --bg:#080e1c;--panel:#111c31;--panel2:#1a2b46;
+ --blue:#5797ff;--text:#f1f5ff;--muted:#9aabc5;
+ --border:#263a59;--green:#4bd6a0;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:Arial,sans-serif;min-height:100vh}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+input,textarea{
+ width:100%;padding:12px;margin:7px 0;background:#0a1425;
+ border:1px solid #304361;color:white;border-radius:10px;outline:none
+}
+input:focus,textarea:focus{border-color:var(--blue)}
+textarea{resize:vertical;min-height:65px}
+button:disabled{opacity:.5;cursor:not-allowed}
+.hidden{display:none!important}
+.btn{
+ border:0;border-radius:9px;padding:11px 15px;background:var(--blue);
+ color:white;font-weight:bold;display:inline-flex;align-items:center;
+ justify-content:center;gap:7px
+}
+.btn:hover{filter:brightness(1.12)}
+.btn.full{width:100%;margin-top:10px;padding:14px}
+.btn.secondary{background:#2a405f}
+.btn.green{background:#168b69}
+.btn.red{background:#963e56}
+.btn.small{padding:8px 11px;font-size:12px}
+.muted{color:var(--muted);font-size:13px;line-height:1.6}
+.message{font-size:13px;margin:10px 0;line-height:1.5;overflow-wrap:anywhere}
+.error{color:#ff9292}
+.success{color:#77e5b0}
+.empty{padding:16px;text-align:center;color:var(--muted);font-size:13px}
+.logo{font-size:28px;font-weight:900;color:#73aaff;letter-spacing:-1px}
+.logo span{color:white}
+.auth-page{
+ min-height:100vh;display:grid;place-items:center;padding:20px;
+ background:radial-gradient(circle at 50% 20%,#1b3c6d,#080e1c 65%)
+}
+.auth-card{
+ width:100%;max-width:430px;background:var(--panel);
+ border:1px solid var(--border);border-radius:22px;padding:30px
+}
+.tagline{margin:8px 0 25px}
+.auth-card h2{margin:12px 0}
+.switch{color:#80b1ff;text-align:center;margin-top:18px;cursor:pointer}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+ width:245px;background:#0e192b;border-right:1px solid var(--border);
+ padding:22px 15px;flex-shrink:0
+}
+.sidebar .logo{margin:5px 10px 28px}
+.nav{
+ width:100%;display:flex;align-items:center;gap:13px;
+ background:transparent;color:#aabbd3;padding:13px;border:0;
+ border-radius:10px;margin:4px 0;text-align:left
+}
+.nav:hover,.nav.active{background:#203a60;color:white}
+.nav.logout{background:#472c3c;color:#ffb4c8;margin-top:20px}
+.nav svg{width:19px;height:19px;flex-shrink:0}
+.nav-label{flex:1}
+.badge-count{
+ min-width:20px;height:20px;padding:0 6px;border-radius:20px;
+ background:#e54865;color:white;font-size:11px;
+ display:inline-flex;align-items:center;justify-content:center;font-weight:bold
+}
+.content{flex:1;min-width:0;padding:25px}
+.header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:20px}
+.header h1{font-size:25px}
+.panel{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:16px;padding:20px;margin-bottom:17px;min-width:0
+}
+.panel h2{font-size:18px;margin-bottom:12px}
+.hero{
+ padding:28px;border-radius:16px;margin-bottom:18px;
+ background:linear-gradient(120deg,#183d70,#202c54,#3a2860)
+}
+.hero h2{font-size:26px;margin-bottom:10px}
+.hero p{color:#d1dcf2;line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
+.stat{background:var(--panel2);padding:18px;border-radius:13px}
+.stat strong{font-size:25px;color:#7eafff;display:block;margin-bottom:6px}
+.member,.item{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;
+ background:var(--panel2);padding:12px;border-radius:11px;margin-top:9px;min-width:0
+}
+.member-info{display:flex;align-items:center;gap:10px;min-width:0}
+.avatar{
+ width:39px;height:39px;border-radius:50%;background:#315c99;
+ display:grid;place-items:center;font-weight:bold;flex-shrink:0
+}
+.member-name{font-weight:bold;overflow-wrap:anywhere}
+.actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.chat-layout{display:grid;grid-template-columns:230px minmax(0,1fr);gap:12px;min-height:480px}
+.chat-list{
+ background:#0d192b;border:1px solid var(--border);border-radius:12px;
+ padding:10px;overflow-y:auto;max-height:520px
+}
+.chat-target{
+ padding:12px;border-radius:9px;cursor:pointer;margin:4px 0;
+ background:#172943;display:flex;align-items:center;gap:10px;overflow-wrap:anywhere
+}
+.chat-target:hover,.chat-target.active{background:#294c79}
+.chat-main{
+ background:#0d192b;border:1px solid var(--border);border-radius:12px;
+ display:flex;flex-direction:column;min-width:0;min-height:480px
+}
+.chat-head{
+ padding:14px;border-bottom:1px solid var(--border);
+ font-weight:bold;display:flex;align-items:center;
+ justify-content:space-between;gap:10px;flex-wrap:wrap
+}
+.chat-messages{
+ flex:1;padding:13px;overflow-y:auto;max-height:390px;
+ display:flex;flex-direction:column;gap:9px
+}
+.bubble{
+ max-width:80%;padding:10px 13px;border-radius:12px;
+ background:#243954;overflow-wrap:anywhere;align-self:flex-start
+}
+.bubble.mine{background:#245da5;align-self:flex-end}
+.bubble small{display:block;color:#c5d5ed;font-size:10px;margin-top:5px}
+.chat-compose{display:flex;gap:8px;padding:10px;border-top:1px solid var(--border);align-items:center}
+.chat-compose textarea{min-height:44px;max-height:100px;margin:0}
+.chat-compose button{align-self:stretch}
+.chat-file-input{display:none}
+.chat-attachment{
+ display:block;margin-top:8px;padding:8px 10px;background:#10233e;
+ border:1px solid #6b91c5;border-radius:8px;color:#cfe2ff;
+ text-decoration:none;overflow-wrap:anywhere;font-size:13px
+}
+.file-area{border:1px dashed #5475a2;border-radius:14px;padding:20px;text-align:center}
+.profile-id{overflow-wrap:anywhere;margin-top:10px}
+.file-toolbar{
+ display:flex;align-items:center;justify-content:space-between;
+ flex-wrap:wrap;gap:10px;margin-bottom:14px
+}
+.file-list{display:flex;flex-direction:column;gap:10px}
+.library-file{
+ display:flex;align-items:center;gap:13px;padding:14px;
+ background:var(--panel2);border:1px solid var(--border);
+ border-radius:12px;min-width:0
+}
+.file-symbol{
+ width:46px;height:46px;flex-shrink:0;border-radius:11px;
+ display:grid;place-items:center;background:#294b76;color:#b9d7ff;
+ font-size:11px;font-weight:bold;text-transform:uppercase
+}
+.file-info{flex:1;min-width:0}
+.file-name{
+ color:#dceaff;font-weight:bold;overflow-wrap:anywhere;
+ cursor:pointer;text-decoration:none
+}
+.file-name:hover{color:#80b1ff;text-decoration:underline}
+.file-meta{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6}
+.file-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.file-actions button{white-space:nowrap}
+.file-count{color:var(--muted);font-size:13px}
+.file-search{max-width:300px}
+.file-loading{padding:22px;text-align:center;color:var(--muted)}
+.call-head-actions{display:flex;gap:7px;flex-wrap:wrap}
+.call-overlay{position:fixed;inset:0;z-index:9999;background:rgba(3,8,18,.94);display:flex;align-items:center;justify-content:center;padding:18px}
+.call-card{width:min(100%,1000px);background:#111c31;border:1px solid #304361;border-radius:18px;padding:18px;box-shadow:0 20px 70px #0009}
+.call-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.call-top h2{font-size:20px}.call-status{font-size:13px;color:var(--muted);margin-top:4px}
+.call-videos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;max-height:65vh;overflow:auto}
+.call-tile{position:relative;min-height:180px;background:#050b15;border:1px solid #304361;border-radius:13px;overflow:hidden}
+.call-tile video{width:100%;height:100%;min-height:180px;object-fit:cover;display:block}
+.call-tile .call-person{position:absolute;left:10px;bottom:10px;background:#0009;padding:5px 9px;border-radius:8px;font-size:12px}
+.call-tile audio{display:none}.call-controls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:16px}
+.call-controls button{min-width:105px}.call-incoming-actions{display:flex;gap:9px;margin-top:16px}
+.call-incoming-actions button{flex:1}
+@media(max-width:800px){.call-card{padding:12px}.call-videos{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));max-height:58vh}.call-tile,.call-tile video{min-height:140px}}
+@media(max-width:800px){
+ .layout{display:block}
+ .sidebar{width:100%;padding:10px;border:0;border-bottom:1px solid var(--border)}
+ .sidebar .logo{margin:5px 10px 10px}
+ .nav{width:auto;display:inline-flex;padding:9px;margin:2px;font-size:12px}
+ .content{padding:14px}
+ .two-col{grid-template-columns:1fr}
+ .chat-layout{grid-template-columns:1fr}
+ .chat-list{max-height:180px}
+ .chat-main{min-height:420px}
+ .header h1{font-size:20px}
+ .library-file{align-items:flex-start;flex-wrap:wrap}
+ .file-actions{width:100%;justify-content:flex-start;padding-left:59px}
+}
+</style>
+</head>
+
+<body>
+
+<div id="authPage" class="auth-page">
+ <div class="auth-card">
+  <div class="logo">STUDY<span>HUB.</span></div>
+  <p class="muted tagline">Your knowledge. Your community. Your future.</p>
+
+  <div id="loginForm">
+   <h2>Chào mừng trở lại</h2>
+   <p class="muted">Đăng nhập vào tài khoản của mày.</p>
+   <input id="loginEmail" type="email" placeholder="Email">
+   <input id="loginPassword" type="password" placeholder="Mật khẩu">
+   <button class="btn full" onclick="login()">ĐĂNG NHẬP</button>
+   <p class="switch" onclick="showRegister()">Chưa có tài khoản? Đăng ký</p>
+  </div>
+
+  <div id="registerForm" class="hidden">
+   <h2>Tạo tài khoản</h2>
+   <input id="regName" placeholder="Tên hiển thị">
+   <input id="regEmail" type="email" placeholder="Email">
+   <input id="regPassword" type="password" placeholder="Mật khẩu ít nhất 6 ký tự">
+   <button class="btn full" onclick="register()">ĐĂNG KÝ</button>
+   <p class="switch" onclick="showLogin()">Đã có tài khoản? Đăng nhập</p>
+  </div>
+  <div id="authMessage" class="message"></div>
+ </div>
+</div>
+
+<div id="appPage" class="layout hidden">
+ <aside class="sidebar">
+  <div class="logo">STUDY<span>HUB.</span></div>
+
+  <button class="nav active" onclick="showSection('home',this)">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+   <span class="nav-label">Trang chủ</span>
+  </button>
+
+  <button class="nav" onclick="showSection('community',this)">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/></svg>
+   <span class="nav-label">Cộng đồng</span>
+  </button>
+
+  <button class="nav" onclick="showSection('friends',this)">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 5v1"/></svg>
+   <span class="nav-label">Bạn bè</span>
+   <span id="friendBadge" class="badge-count hidden">0</span>
+  </button>
+
+  <button class="nav" onclick="showSection('messages',this)">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 9 9 0 0 1-4-.9L3 21l1.9-5.5a9 9 0 0 1-.9-4A8.5 8.5 0 0 1 12.5 3H13a8.5 8.5 0 0 1 8 8z"/></svg>
+   <span class="nav-label">Tin nhắn</span>
+  </button>
+
+  <button class="nav" onclick="showSection('groups',this)">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 3 8l9 5 9-5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg>
+   <span class="nav-label">Nhóm học tập</span>
+  </button>
+
+  <button class="nav" onclick="showSection('files',this)">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h6l2 2h8a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/></svg>
+   <span class="nav-label">Tài liệu</span>
+  </button>
+
+  <button class="nav" onclick="showSection('profile',this)">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+   <span class="nav-label">Hồ sơ</span>
+  </button>
+
+  <button class="nav logout" onclick="logout()">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 17l5-5-5-5M15 12H3M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg>
+   <span class="nav-label">Đăng xuất</span>
+  </button>
+ </aside>
+
+ <main class="content">
+  <div class="header">
+   <h1 id="pageTitle">Trang chủ</h1>
+   <span class="muted" id="userLabel"></span>
+  </div>
+  <div id="notice" class="message"></div>
+
+  <section id="homeSection">
+   <div class="hero">
+    <h2>Học tập không giới hạn</h2>
+    <p>Kết nối, chia sẻ và cùng nhau phát triển kiến thức.</p>
+   </div>
+   <div class="stats">
+    <div class="stat"><strong>01</strong>Học tập</div>
+    <div class="stat"><strong>02</strong>Kết bạn</div>
+    <div class="stat"><strong>03</strong>Nhóm học tập</div>
+   </div>
+   <div class="panel">
+    <h2>Chào mừng đến với STUDYHUB!</h2>
+    <p class="muted">Khám phá cộng đồng và kết nối với những người cùng học.</p>
+    <button class="btn" onclick="showSection('community')">Khám phá thành viên</button>
+   </div>
+  </section>
+
+  <section id="communitySection" class="hidden">
+   <div class="panel">
+    <h2>Tìm kiếm thành viên</h2>
+    <p class="muted">Tìm người dùng STUDYHUB bằng ID tài khoản.</p>
+    <input id="searchInput" placeholder="Nhập UUID tài khoản" oninput="searchMembers()">
+    <div id="memberResults"><div class="empty">Nhập UUID để tìm kiếm.</div></div>
+   </div>
+   <div class="panel">
+    <h2>Gợi ý kết bạn</h2>
+    <p class="muted">Những người có bạn chung với mày.</p>
+    <button class="btn secondary small" onclick="loadFriendSuggestions()">LÀM MỚI GỢI Ý</button>
+    <div id="friendSuggestions"><div class="empty">Đang tải gợi ý...</div></div>
+   </div>
+  </section>
+
+  <section id="friendsSection" class="hidden">
+   <div class="two-col">
+    <div class="panel"><h2>Lời mời nhận được</h2><div id="incomingRequests"><div class="empty">Đang tải...</div></div></div>
+    <div class="panel"><h2>Lời mời đã gửi</h2><div id="outgoingRequests"><div class="empty">Đang tải...</div></div></div>
+   </div>
+   <div class="panel"><h2>Danh sách bạn bè</h2><div id="friendsList"><div class="empty">Đang tải...</div></div></div>
+  </section>
+
+  <section id="messagesSection" class="hidden">
+   <div class="panel">
+    <h2>Tin nhắn riêng</h2>
+    <p class="muted">Chọn một người bạn để bắt đầu trò chuyện.</p>
+    <div class="chat-layout">
+     <div class="chat-list" id="dmList"><div class="empty">Đang tải bạn bè...</div></div>
+     <div class="chat-main">
+      <div class="chat-head">
+       <span id="dmTitle">Chọn một người bạn</span>
+       <div id="dmCallActions" class="call-head-actions hidden">
+        <button class="btn green small" onclick="callActiveDM('video')">Gọi video</button>
+        <button class="btn secondary small" onclick="callActiveDM('audio')">Gọi thoại</button>
+       </div>
+      </div>
+      <div class="chat-messages" id="dmMessages"><div class="empty">Tin nhắn sẽ xuất hiện ở đây.</div></div>
+      <div class="chat-compose">
+       <textarea id="dmInput" placeholder="Nhập tin nhắn..." onkeydown="handleEnter(event,'dm')"></textarea>
+       <label class="btn secondary">Tệp<input id="dmFileInput" class="chat-file-input" type="file" onchange="sendChatFile('dm')"></label>
+       <button class="btn" onclick="sendDM()">Gửi</button>
+      </div>
+     </div>
+    </div>
+   </div>
+  </section>
+
+  <section id="groupsSection" class="hidden">
+   <div class="panel">
+    <h2>Tạo nhóm học tập</h2>
+    <input id="groupName" placeholder="Tên nhóm">
+    <textarea id="groupDescription" placeholder="Mô tả nhóm"></textarea>
+    <button class="btn" onclick="createGroup()">TẠO NHÓM</button>
+   </div>
+   <div class="panel">
+    <h2>Nhóm của mày</h2>
+    <div class="chat-layout">
+     <div class="chat-list" id="groupList"><div class="empty">Đang tải nhóm...</div></div>
+     <div class="chat-main">
+      <div class="chat-head" id="groupTitle">Chọn một nhóm</div>
+      <div class="chat-messages" id="groupMessages"><div class="empty">Tin nhắn nhóm sẽ xuất hiện ở đây.</div></div>
+      <div class="chat-compose">
+       <textarea id="groupInput" placeholder="Nhập tin nhắn nhóm..." onkeydown="handleEnter(event,'group')"></textarea>
+       <label class="btn secondary">Tệp<input id="groupFileInput" class="chat-file-input" type="file" onchange="sendChatFile('group')"></label>
+       <button class="btn" onclick="sendGroupMessage()">Gửi</button>
+      </div>
+     </div>
+    </div>
+   </div>
+   <div class="panel">
+    <h2>Thêm thành viên vào nhóm</h2>
+    <p class="muted">Chọn nhóm, nhập ID tài khoản người dùng. Chỉ chủ nhóm mới có quyền thêm.</p>
+    <input id="addGroupId" placeholder="ID nhóm">
+    <input id="addUserId" placeholder="UUID tài khoản cần thêm">
+    <button class="btn" onclick="addGroupMember()">THÊM THÀNH VIÊN</button>
+   </div>
+  </section>
+
+  <section id="filesSection" class="hidden">
+   <div class="panel">
+    <h2>Thư viện tài liệu</h2>
+    <p class="muted">Tài liệu được lưu trên Supabase Storage và có thể tải xuống bất cứ lúc nào.</p>
+    <div class="file-area">
+     <h3>Tải tài liệu lên</h3>
+     <p class="muted">Dung lượng tối đa mỗi file: 50 MB.</p>
+     <input id="fileInput" type="file">
+     <button class="btn" id="uploadFileBtn" onclick="uploadFile()">TẢI LÊN</button>
+     <p id="uploadStatus" class="muted"></p>
+    </div>
+   </div>
+
+   <div class="panel">
+    <div class="file-toolbar">
+     <div>
+      <h2>Danh sách tài liệu đã tải lên</h2>
+      <p class="file-count" id="fileCount">Đang tải danh sách...</p>
+     </div>
+     <button class="btn secondary small" onclick="loadLibraryFiles()">LÀM MỚI</button>
+    </div>
+    <input class="file-search" id="fileSearch" placeholder="Tìm tên tài liệu..." oninput="filterLibraryFiles()">
+    <div id="libraryFileList" class="file-list">
+     <div class="file-loading">Đang tải tài liệu...</div>
+    </div>
+   </div>
+  </section>
+
+  <section id="profileSection" class="hidden">
+   <div class="panel">
+    <h2>Hồ sơ cá nhân</h2>
+    <div class="member">
+     <div class="member-info">
+      <div class="avatar" id="profileAvatar">S</div>
+      <div>
+       <div class="member-name" id="profileName">Thành viên</div>
+       <p class="muted">Thành viên STUDYHUB</p>
+      </div>
+     </div>
+    </div>
+    <p id="profileEmail" style="margin-top:20px"></p>
+    <p id="profileId" class="muted profile-id"></p>
+    <button class="btn secondary small" onclick="copyMyId()">SAO CHÉP ID</button>
+   </div>
+
+   <div class="panel hidden" id="adminPanel">
+    <h2>Quản lý tài khoản (Admin)</h2>
+    <p class="muted">Chỉ tài khoản được cấp quyền quản trị mới xem được email và lần đăng nhập gần nhất.</p>
+    <button class="btn" onclick="loadAuthAccounts()">XEM DANH SÁCH EMAIL</button>
+    <div id="authAccounts" style="margin-top:12px"><div class="empty">Nhấn nút để xem danh sách tài khoản.</div></div>
+   </div>
+  </section>
+ </main>
+</div>
+
+<div id="callOverlay" class="call-overlay hidden">
+ <div class="call-card">
+  <div class="call-top">
+   <div>
+    <h2 id="callTitle">Cuộc gọi STUDYHUB</h2>
+    <div id="callStatus" class="call-status">Đang kết nối...</div>
+   </div>
+   <button class="btn red small" onclick="endCall(true)">Đóng</button>
+  </div>
+  <div id="callVideos" class="call-videos"></div>
+  <div class="call-controls">
+   <button id="micToggle" class="btn secondary" onclick="toggleCallMic()">Tắt mic</button>
+   <button id="cameraToggle" class="btn secondary" onclick="toggleCallCamera()">Tắt camera</button>
+   <button class="btn red" onclick="endCall(true)">Kết thúc</button>
+  </div>
+ </div>
+</div>
+
+<div id="incomingCallOverlay" class="call-overlay hidden">
+ <div class="call-card" style="max-width:430px">
+  <h2 id="incomingCallTitle">Cuộc gọi đến</h2>
+  <p id="incomingCallText" class="call-status">Đang có người gọi cho mày.</p>
+  <div class="call-incoming-actions">
+   <button class="btn green" onclick="acceptIncomingCall()">Chấp nhận</button>
+   <button class="btn red" onclick="declineIncomingCall()">Từ chối</button>
+  </div>
+ </div>
+</div>
+
+<script>
+const SUPABASE_URL="https://rtkgzmbecvhzxasukigg.supabase.co";
+const SUPABASE_KEY="sb_publishable_KqxT28O-lJFLJ4ebCIj3HA_WC0ns4uQ";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let currentUser=null;
+let displayName="Thành viên";
+let searchTimer=null;
+let activeConversation=null;
+let activeGroup=null;
+let activeDMFriend=null;
+let realtimeChannel=null;
+let groupRealtimeChannel=null;
+let friendRealtimeChannel=null;
+let openingApp=false;
+let libraryFiles=[];
+
+let callInboxChannel=null,callRoomChannel=null,callState=null,pendingCallInvite=null;
+let callPeers=new Map(),callRemoteNames=new Map(),callLocalStream=null,callIsEnding=false;
+
+const CALL_MAX_GROUP_PARTICIPANTS=5;
+
+/*
+  TURN:
+  - Đăng ký TURN ở nhà cung cấp như Metered.
+  - Tạo thông tin xác thực mới; không dùng lại mật khẩu đã từng gửi trong chat.
+  - Thay hai giá trị bên dưới bằng username/credential mới.
+  - Thông tin TURN đặt trong HTML có thể bị người dùng xem được.
+*/
+const TURN_USERNAME="YOUR_NEW_TURN_USERNAME";
+const TURN_CREDENTIAL="YOUR_NEW_TURN_CREDENTIAL";
+
+const CALL_ICE_SERVERS=[
+ {urls:"stun:stun.relay.metered.ca:80"},
+ ...(TURN_USERNAME!=="YOUR_NEW_TURN_USERNAME"&&TURN_CREDENTIAL!=="YOUR_NEW_TURN_CREDENTIAL"?[
+  {
+   urls:"turn:global.relay.metered.ca:80",
+   username:TURN_USERNAME,
+   credential:TURN_CREDENTIAL
+  },
+  {
+   urls:"turn:global.relay.metered.ca:80?transport=tcp",
+   username:TURN_USERNAME,
+   credential:TURN_CREDENTIAL
+  },
+  {
+   urls:"turn:global.relay.metered.ca:443",
+   username:TURN_USERNAME,
+   credential:TURN_CREDENTIAL
+  },
+  {
+   urls:"turns:global.relay.metered.ca:443?transport=tcp",
+   username:TURN_USERNAME,
+   credential:TURN_CREDENTIAL
+  }
+ ]:[])
+];
+
+const $=id=>document.getElementById(id);
+
+function authMsg(text,type="error"){
+ $("authMessage").className="message "+type;
+ $("authMessage").textContent=text;
+}
+function notice(text,type="success"){
+ $("notice").className="message "+type;
+ $("notice").textContent=text;
+}
+function showRegister(){
+ $("loginForm").classList.add("hidden");
+ $("registerForm").classList.remove("hidden");
+ authMsg("");
+}
+function showLogin(){
+ $("registerForm").classList.add("hidden");
+ $("loginForm").classList.remove("hidden");
+ authMsg("");
+}
+
+/* AUTH */
+async function register(){
+ const name=$("regName").value.trim();
+ const email=$("regEmail").value.trim();
+ const password=$("regPassword").value;
+ if(!name||!email||!password)return authMsg("Nhập đầy đủ thông tin.");
+ if(password.length<6)return authMsg("Mật khẩu phải có ít nhất 6 ký tự.");
+
+ authMsg("Đang tạo tài khoản...","success");
+
+ const {data,error}=await db.auth.signUp({
+  email,password,options:{data:{display_name:name}}
+ });
+
+ if(error)return authMsg(error.message);
+
+ if(data.session){
+  currentUser=data.user;
+  await openApp();
+ }else{
+  showLogin();
+  authMsg("Đăng ký thành công. Nếu xác nhận email đang bật, hãy xác nhận email trước khi đăng nhập.","success");
+ }
+}
+
+async function login(){
+ const email=$("loginEmail").value.trim();
+ const password=$("loginPassword").value;
+
+ if(!email||!password)return authMsg("Nhập email và mật khẩu.");
+
+ authMsg("Đang đăng nhập...","success");
+
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+
+ if(error)return authMsg(error.message);
+
+ currentUser=data.user;
+ await openApp();
+}
+
+async function logout(){
+ if(callState)await endCall(false);
+
+ if(callInboxChannel){
+  await db.removeChannel(callInboxChannel);
+  callInboxChannel=null;
+ }
+
+ if(realtimeChannel)await db.removeChannel(realtimeChannel);
+ if(groupRealtimeChannel)await db.removeChannel(groupRealtimeChannel);
+ if(friendRealtimeChannel)await db.removeChannel(friendRealtimeChannel);
+
+ realtimeChannel=null;
+ groupRealtimeChannel=null;
+ friendRealtimeChannel=null;
+
+ const {error}=await db.auth.signOut();
+ if(error)return notice(error.message,"error");
+
+ currentUser=null;
+ activeConversation=null;
+ activeGroup=null;
+ activeDMFriend=null;
+ libraryFiles=[];
+
+ $("appPage").classList.add("hidden");
+ $("authPage").classList.remove("hidden");
+ showLogin();
+}
+
+async function openApp(){
+ if(!currentUser)return;
+
+ $("authPage").classList.add("hidden");
+ $("appPage").classList.remove("hidden");
+
+ displayName=currentUser.user_metadata?.display_name||"Thành viên";
+
+ const {data,error}=await db.from("profiles")
+  .select("display_name")
+  .eq("id",currentUser.id)
+  .maybeSingle();
+
+ if(error)console.error("Profile:",error.message);
+ if(data?.display_name)displayName=data.display_name;
+
+ $("userLabel").textContent=displayName;
+ $("profileName").textContent=displayName;
+ $("profileAvatar").textContent=displayName.charAt(0).toUpperCase();
+ $("profileEmail").textContent="Email: "+(currentUser.email||"");
+ $("profileId").textContent="ID tài khoản: "+currentUser.id;
+
+ notice("Xin chào "+displayName+"!");
+
+ await loadFriends();
+ await loadGroups();
+ await checkAdmin();
+ await updateFriendBadge();
+
+ startFriendNotifications();
+ startCallInbox();
+}
+
+/* NAVIGATION */
+function showSection(section,button){
+ const sections=["home","community","friends","messages","groups","files","profile"];
+
+ sections.forEach(s=>$(s+"Section").classList.add("hidden"));
+ $(section+"Section").classList.remove("hidden");
+
+ const titles={
+  home:"Trang chủ",
+  community:"Cộng đồng",
+  friends:"Bạn bè",
+  messages:"Tin nhắn",
+  groups:"Nhóm học tập",
+  files:"Tài liệu",
+  profile:"Hồ sơ cá nhân"
+ };
+
+ $("pageTitle").textContent=titles[section];
+
+ document.querySelectorAll(".nav:not(.logout)").forEach(n=>n.classList.remove("active"));
+ if(button)button.classList.add("active");
+
+ if(section==="community")loadFriendSuggestions();
+ if(section==="friends")loadFriends();
+ if(section==="messages")loadDMList();
+ if(section==="groups")loadGroups();
+ if(section==="files")loadLibraryFiles();
+}
+
+/* FRIEND BADGE */
+async function updateFriendBadge(){
+ if(!currentUser)return;
+
+ const {count,error}=await db.from("friend_requests")
+  .select("id",{count:"exact",head:true})
+  .eq("receiver_id",currentUser.id)
+  .eq("status","pending");
+
+ if(error){
+  console.error("Friend badge:",error.message);
+  return;
+ }
+
+ const badge=$("friendBadge");
+ badge.textContent=count||0;
+ badge.classList.toggle("hidden",!count);
+}
+
+function startFriendNotifications(){
+ if(!currentUser)return;
+
+ if(friendRealtimeChannel)db.removeChannel(friendRealtimeChannel);
+
+ friendRealtimeChannel=db.channel("friend-notifications-"+currentUser.id)
+  .on("postgres_changes",{
+   event:"*",
+   schema:"public",
+   table:"friend_requests",
+   filter:"receiver_id=eq."+currentUser.id
+  },async()=>{
+   await updateFriendBadge();
+
+   if(!$("friendsSection").classList.contains("hidden")){
+    await loadFriends();
+   }
+  })
+  .subscribe();
+}
+
+/* MEMBER SEARCH */
+function searchMembers(){
+ clearTimeout(searchTimer);
+ searchTimer=setTimeout(loadMembers,350);
+}
+
+async function loadMembers(){
+ const keyword=$("searchInput").value.trim();
+ const box=$("memberResults");
+
+ if(!keyword){
+  box.innerHTML='<div class="empty">Nhập UUID để tìm kiếm.</div>';
+  return;
+ }
+
+ const uuidPattern=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+ if(!uuidPattern.test(keyword)){
+  box.innerHTML='<div class="empty">ID không đúng định dạng UUID.</div>';
+  return;
+ }
+
+ box.textContent="Đang tìm kiếm...";
+
+ const {data,error}=await db.rpc("search_member_by_id",{p_user_id:keyword});
+
+ if(error){
+  box.textContent="Lỗi tìm kiếm: "+error.message;
+  return;
+ }
+
+ box.innerHTML="";
+
+ if(!data?.length){
+  box.innerHTML='<div class="empty">Không tìm thấy tài khoản.</div>';
+  return;
+ }
+
+ data.forEach(user=>{
+  const row=document.createElement("div");
+  row.className="member";
+
+  const info=document.createElement("div");
+  info.className="member-info";
+
+  const avatar=document.createElement("div");
+  avatar.className="avatar";
+  avatar.textContent=(user.display_name||"T").charAt(0).toUpperCase();
+
+  const detail=document.createElement("div");
+
+  const name=document.createElement("div");
+  name.className="member-name";
+  name.textContent=user.display_name||"Thành viên";
+
+  const sub=document.createElement("p");
+  sub.className="muted";
+  sub.textContent=user.id;
+
+  detail.append(name,sub);
+  info.append(avatar,detail);
+
+  const action=document.createElement("button");
+  action.className="btn small";
+  action.textContent="Kết bạn";
+  action.onclick=()=>sendFriendRequest(user.id,action);
+
+  row.append(info,action);
+  box.append(row);
+ });
+}
+
+async function loadFriendSuggestions(){
+ if(!currentUser)return;
+
+ const box=$("friendSuggestions");
+ box.innerHTML='<div class="empty">Đang tìm người có bạn chung...</div>';
+
+ const {data,error}=await db.rpc("get_friend_suggestions",{p_limit:12});
+
+ if(error){
+  box.textContent="Lỗi tải gợi ý: "+error.message;
+  return;
+ }
+
+ box.innerHTML="";
+
+ if(!data?.length){
+  box.innerHTML='<div class="empty">Chưa có gợi ý phù hợp.</div>';
+  return;
+ }
+
+ data.forEach(person=>{
+  const row=document.createElement("div");
+  row.className="member";
+
+  const info=document.createElement("div");
+  info.className="member-info";
+
+  const avatar=document.createElement("div");
+  avatar.className="avatar";
+  avatar.textContent=(person.display_name||"T").charAt(0).toUpperCase();
+
+  const detail=document.createElement("div");
+
+  const name=document.createElement("div");
+  name.className="member-name";
+  name.textContent=person.display_name||"Thành viên";
+
+  const mutual=document.createElement("p");
+  mutual.className="muted";
+  mutual.textContent=Number(person.mutual_friends||0)+" bạn chung";
+
+  detail.append(name,mutual);
+  info.append(avatar,detail);
+
+  const action=document.createElement("button");
+  action.className="btn small";
+  action.textContent="Kết bạn";
+  action.onclick=()=>sendFriendRequest(person.user_id,action);
+
+  row.append(info,action);
+  box.append(row);
+ });
+}
+
+async function sendFriendRequest(userId,button){
+ if(button)button.disabled=true;
+
+ const {error}=await db.rpc("send_friend_request",{p_receiver_id:userId});
+
+ if(error){
+  if(button)button.disabled=false;
+  return notice("Không gửi được lời mời: "+error.message,"error");
+ }
+
+ if(button){
+  button.textContent="Đã gửi";
+  button.disabled=true;
+ }
+
+ notice("Đã gửi lời mời kết bạn!");
+}
+
+/* FRIENDS */
+async function loadFriends(){
+ if(!currentUser)return;
+
+ $("incomingRequests").textContent="Đang tải...";
+ $("outgoingRequests").textContent="Đang tải...";
+ $("friendsList").textContent="Đang tải...";
+
+ const {data:requests,error}=await db.from("friend_requests")
+  .select("id,sender_id,receiver_id,status,created_at")
+  .or("sender_id.eq."+currentUser.id+",receiver_id.eq."+currentUser.id)
+  .order("created_at",{ascending:false});
+
+ if(error){
+  $("incomingRequests").textContent="Lỗi: "+error.message;
+  $("outgoingRequests").textContent="Lỗi tải dữ liệu";
+  return;
+ }
+
+ const incoming=(requests||[]).filter(r=>
+  r.receiver_id===currentUser.id&&r.status==="pending"
+ );
+
+ const outgoing=(requests||[]).filter(r=>
+  r.sender_id===currentUser.id&&r.status==="pending"
+ );
+
+ await renderRequests(incoming,"incomingRequests",true);
+ await renderRequests(outgoing,"outgoingRequests",false);
+ await renderFriendList();
+ await updateFriendBadge();
+}
+
+async function getProfiles(ids){
+ if(!ids.length)return [];
+
+ const {data,error}=await db.from("profiles")
+  .select("id,display_name,username")
+  .in("id",ids);
+
+ if(error)throw error;
+ return data||[];
+}
+
+async function renderRequests(rows,container,incoming){
+ const box=$(container);
+ box.innerHTML="";
+
+ if(!rows.length){
+  box.innerHTML='<div class="empty">Không có lời mời nào.</div>';
+  return;
+ }
+
+ let profiles;
+
+ try{
+  profiles=await getProfiles(rows.map(r=>incoming?r.sender_id:r.receiver_id));
+ }catch(e){
+  box.textContent=e.message;
+  return;
+ }
+
+ rows.forEach(req=>{
+  const personId=incoming?req.sender_id:req.receiver_id;
+  const person=profiles.find(p=>p.id===personId);
+
+  const row=document.createElement("div");
+  row.className="item";
+
+  const name=document.createElement("span");
+  name.textContent=person?.display_name||"Thành viên";
+
+  const actions=document.createElement("div");
+  actions.className="actions";
+
+  if(incoming){
+   const yes=document.createElement("button");
+   yes.className="btn green small";
+   yes.textContent="Chấp nhận";
+   yes.onclick=()=>respondRequest(req.id,true);
+
+   const no=document.createElement("button");
+   no.className="btn red small";
+   no.textContent="Từ chối";
+   no.onclick=()=>respondRequest(req.id,false);
+
+   actions.append(yes,no);
+  }else{
+   const pending=document.createElement("span");
+   pending.className="muted";
+   pending.textContent="Đang chờ";
+   actions.append(pending);
+  }
+
+  row.append(name,actions);
+  box.append(row);
+ });
+}
+
+async function respondRequest(id,accept){
+ const fn=accept?"accept_friend_request":"reject_friend_request";
+
+ const {error}=await db.rpc(fn,{p_request_id:id});
+
+ if(error)return notice("Lỗi xử lý lời mời: "+error.message,"error");
+
+ notice(accept?"Đã chấp nhận lời mời!":"Đã từ chối lời mời.");
+
+ await loadFriends();
+ await loadDMList();
+ await loadFriendSuggestions();
+}
+
+async function renderFriendList(){
+ const box=$("friendsList");
+
+ const {data,error}=await db.from("friendships")
+  .select("user_one,user_two")
+  .or("user_one.eq."+currentUser.id+",user_two.eq."+currentUser.id);
+
+ if(error){
+  box.textContent="Lỗi tải bạn bè: "+error.message;
+  return;
+ }
+
+ const ids=(data||[]).map(f=>
+  f.user_one===currentUser.id?f.user_two:f.user_one
+ );
+
+ if(!ids.length){
+  box.innerHTML='<div class="empty">Chưa có bạn bè. Hãy tìm người ở mục Cộng đồng.</div>';
+  return;
+ }
+
+ let profiles;
+
+ try{
+  profiles=await getProfiles(ids);
+ }catch(e){
+  box.textContent=e.message;
+  return;
+ }
+
+ box.innerHTML="";
+
+ profiles.forEach(person=>{
+  const row=document.createElement("div");
+  row.className="member";
+
+  const info=document.createElement("div");
+  info.className="member-info";
+
+  const avatar=document.createElement("div");
+  avatar.className="avatar";
+  avatar.textContent=(person.display_name||"T").charAt(0).toUpperCase();
+
+  const name=document.createElement("div");
+  name.className="member-name";
+  name.textContent=person.display_name||"Thành viên";
+
+  info.append(avatar,name);
+
+  const btn=document.createElement("button");
+  btn.className="btn small";
+  btn.textContent="Nhắn tin";
+  btn.onclick=()=>openDM(person);
+
+  const videoBtn=document.createElement("button");
+  videoBtn.className="btn green small";
+  videoBtn.textContent="Gọi video";
+  videoBtn.onclick=()=>startDirectCall(person,"video");
+
+  const voiceBtn=document.createElement("button");
+  voiceBtn.className="btn secondary small";
+  voiceBtn.textContent="Gọi thoại";
+  voiceBtn.onclick=()=>startDirectCall(person,"audio");
+
+  const actions=document.createElement("div");
+  actions.className="call-head-actions";
+  actions.append(btn,videoBtn,voiceBtn);
+
+  row.append(info,actions);
+  box.append(row);
+ });
+}
+/* PRIVATE MESSAGES */
+async function loadDMList(){
+ if(!currentUser)return;
+
+ const box=$("dmList");
+ box.innerHTML='<div class="empty">Đang tải...</div>';
+
+ const {data,error}=await db.from("friendships")
+  .select("user_one,user_two")
+  .or("user_one.eq."+currentUser.id+",user_two.eq."+currentUser.id);
+
+ if(error){
+  box.textContent=error.message;
+  return;
+ }
+
+ const ids=(data||[]).map(f=>
+  f.user_one===currentUser.id?f.user_two:f.user_one
+ );
+
+ if(!ids.length){
+  box.innerHTML='<div class="empty">Kết bạn trước để nhắn tin.</div>';
+  return;
+ }
+
+ let profiles;
+
+ try{
+  profiles=await getProfiles(ids);
+ }catch(e){
+  box.textContent=e.message;
+  return;
+ }
+
+ box.innerHTML="";
+
+ profiles.forEach(person=>{
+  const item=document.createElement("div");
+  item.className="chat-target";
+
+  const label=document.createElement("span");
+  label.textContent=person.display_name||"Thành viên";
+
+  item.append(label);
+  item.onclick=()=>openDM(person);
+  box.append(item);
+ });
+}
+
+async function openDM(person){
+ if(!person?.id)return;
+
+ const {data:conversationId,error}=await db.rpc(
+  "get_or_create_conversation",
+  {p_other_user:person.id}
+ );
+
+ if(error)return notice("Không mở được cuộc trò chuyện: "+error.message,"error");
+
+ activeConversation=conversationId;
+ activeDMFriend=person;
+
+ $("dmTitle").textContent="Trò chuyện với "+(person.display_name||"Thành viên");
+ $("dmCallActions").classList.remove("hidden");
+
+ await loadDMMessages();
+
+ if(realtimeChannel)await db.removeChannel(realtimeChannel);
+
+ realtimeChannel=db.channel("dm-"+conversationId)
+  .on("postgres_changes",{
+   event:"INSERT",
+   schema:"public",
+   table:"messages",
+   filter:"conversation_id=eq."+conversationId
+  },()=>loadDMMessages())
+  .subscribe();
+}
+
+/* GỌI NGAY TRONG KHUNG CHAT RIÊNG */
+function callActiveDM(mode){
+ if(!activeDMFriend){
+  return notice("Hãy chọn một người bạn trước!","error");
+ }
+
+ startDirectCall(activeDMFriend,mode);
+}
+
+async function loadDMMessages(){
+ if(!activeConversation)return;
+
+ const box=$("dmMessages");
+
+ const {data,error}=await db.from("messages")
+  .select("id,sender_id,content,created_at,attachment_name,attachment_path,attachment_type,attachment_size")
+  .eq("conversation_id",activeConversation)
+  .order("created_at",{ascending:true})
+  .limit(100);
+
+ if(error){
+  box.textContent="Lỗi tải tin nhắn: "+error.message;
+  return;
+ }
+
+ box.innerHTML="";
+
+ (data||[]).forEach(m=>{
+  const bubble=document.createElement("div");
+  bubble.className="bubble"+(m.sender_id===currentUser.id?" mine":"");
+
+  const content=document.createElement("div");
+  content.textContent=m.content||"";
+  bubble.append(content);
+
+  if(m.attachment_path)appendAttachment(bubble,m);
+
+  const time=document.createElement("small");
+  time.textContent=new Date(m.created_at).toLocaleString("vi-VN");
+
+  bubble.append(time);
+  box.append(bubble);
+ });
+
+ if(!data?.length){
+  box.innerHTML='<div class="empty">Chưa có tin nhắn. Hãy gửi lời chào!</div>';
+ }
+
+ box.scrollTop=box.scrollHeight;
+}
+
+function formatFileSize(bytes){
+ if(!Number.isFinite(Number(bytes)))return "";
+
+ const n=Number(bytes);
+
+ if(n<1024)return n+" B";
+ if(n<1024*1024)return (n/1024).toFixed(1)+" KB";
+
+ return (n/(1024*1024)).toFixed(2)+" MB";
+}
+
+async function sendChatFile(type){
+ const input=$(type==="dm"?"dmFileInput":"groupFileInput");
+ const file=input.files&&input.files[0];
+
+ if(!file)return;
+
+ if(file.size>50*1024*1024){
+  notice("File vượt quá giới hạn 50 MB.","error");
+  input.value="";
+  return;
+ }
+
+ if(type==="dm"&&!activeConversation){
+  notice("Hãy chọn một người bạn trước.","error");
+  input.value="";
+  return;
+ }
+
+ if(type==="group"&&!activeGroup){
+  notice("Hãy chọn nhóm trước.","error");
+  input.value="";
+  return;
+ }
+
+ const folder=type==="dm"?"direct":"groups";
+ const parentId=type==="dm"?activeConversation:activeGroup;
+ const safeName=normalizeStorageName(file.name);
+ const path=folder+"/"+parentId+"/"+currentUser.id+"/"+Date.now()+"_"+safeName;
+
+ notice("Đang tải file lên...");
+
+ const {error:uploadError}=await db.storage.from("study-chat-files").upload(path,file,{
+  upsert:false,
+  contentType:file.type||"application/octet-stream"
+ });
+
+ if(uploadError){
+  notice("Tải file thất bại: "+uploadError.message,"error");
+  input.value="";
+  return;
+ }
+
+ const metadata={
+  content:"",
+  attachment_name:file.name,
+  attachment_path:path,
+  attachment_type:file.type||"application/octet-stream",
+  attachment_size:file.size
+ };
+
+ let result;
+
+ if(type==="dm"){
+  result=await db.from("messages").insert({
+   ...metadata,
+   conversation_id:activeConversation,
+   sender_id:currentUser.id
+  });
+ }else{
+  result=await db.from("group_messages").insert({
+   ...metadata,
+   group_id:activeGroup,
+   sender_id:currentUser.id
+  });
+ }
+
+ if(result.error){
+  await db.storage.from("study-chat-files").remove([path]);
+  notice("File đã tải lên nhưng không gửi được tin nhắn: "+result.error.message,"error");
+ }else{
+  notice("Đã gửi file thành công!");
+
+  if(type==="dm")await loadDMMessages();
+  else await loadGroupMessages();
+ }
+
+ input.value="";
+}
+
+function appendAttachment(container,message){
+ const card=document.createElement("a");
+ card.className="chat-attachment";
+ card.href="#";
+ card.textContent="Tệp đính kèm: "+(message.attachment_name||"Tệp");
+ card.title="Nhấn để tải file";
+
+ card.onclick=async event=>{
+  event.preventDefault();
+
+  const {data,error}=await db.storage.from("study-chat-files")
+   .createSignedUrl(message.attachment_path,300);
+
+  if(error){
+   notice("Không tải được file: "+error.message,"error");
+   return;
+  }
+
+  const link=document.createElement("a");
+  link.href=data.signedUrl;
+  link.target="_blank";
+  link.rel="noopener noreferrer";
+  link.download=message.attachment_name||"download";
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+ };
+
+ container.append(card);
+}
+
+async function sendDM(){
+ const content=$("dmInput").value.trim();
+
+ if(!activeConversation)return notice("Hãy chọn một người bạn trước.","error");
+ if(!content)return;
+
+ const {error}=await db.from("messages").insert({
+  conversation_id:activeConversation,
+  sender_id:currentUser.id,
+  content
+ });
+
+ if(error)return notice("Không gửi được tin nhắn: "+error.message,"error");
+
+ $("dmInput").value="";
+ await loadDMMessages();
+}
+
+/* GROUPS */
+async function createGroup(){
+ const name=$("groupName").value.trim();
+ const description=$("groupDescription").value.trim();
+
+ if(name.length<2)return notice("Tên nhóm phải có ít nhất 2 ký tự.","error");
+
+ const {error}=await db.rpc("create_study_group",{
+  p_name:name,
+  p_description:description
+ });
+
+ if(error)return notice("Không tạo được nhóm: "+error.message,"error");
+
+ $("groupName").value="";
+ $("groupDescription").value="";
+
+ notice("Tạo nhóm thành công!");
+ await loadGroups();
+}
+
+async function loadGroups(){
+ if(!currentUser)return;
+
+ const box=$("groupList");
+ box.innerHTML='<div class="empty">Đang tải nhóm...</div>';
+
+ const {data:members,error}=await db.from("group_members")
+  .select("group_id")
+  .eq("user_id",currentUser.id);
+
+ if(error){
+  box.textContent="Lỗi tải thành viên nhóm: "+error.message;
+  return;
+ }
+
+ const ids=[...new Set((members||[]).map(m=>m.group_id))];
+
+ if(!ids.length){
+  box.innerHTML='<div class="empty">Mày chưa tham gia nhóm nào.</div>';
+  return;
+ }
+
+ const {data:groups,error:groupError}=await db.from("study_groups")
+  .select("id,name,description,owner_id")
+  .in("id",ids);
+
+ if(groupError){
+  box.textContent="Lỗi tải nhóm: "+groupError.message;
+  return;
+ }
+
+ box.innerHTML="";
+
+ if(!groups?.length){
+  box.innerHTML='<div class="empty">Không tìm thấy thông tin nhóm.</div>';
+  return;
+ }
+
+ groups.forEach(group=>{
+  const item=document.createElement("div");
+  item.className="chat-target";
+
+  const label=document.createElement("span");
+  label.textContent=group.name;
+
+  item.append(label);
+
+  if(activeGroup===group.id)item.classList.add("active");
+
+  item.onclick=()=>openGroup(group);
+  box.append(item);
+ });
+}
+
+async function openGroup(group){
+ activeGroup=group.id;
+
+ $("groupTitle").textContent=group.name;
+
+ const groupCallActions=document.createElement("div");
+ groupCallActions.className="call-head-actions";
+
+ const groupVideo=document.createElement("button");
+ groupVideo.className="btn green small";
+ groupVideo.textContent="Gọi nhóm video";
+ groupVideo.onclick=()=>startGroupCall(group,"video");
+
+ const groupVoice=document.createElement("button");
+ groupVoice.className="btn secondary small";
+ groupVoice.textContent="Gọi nhóm thoại";
+ groupVoice.onclick=()=>startGroupCall(group,"audio");
+
+ groupCallActions.append(groupVideo,groupVoice);
+ $("groupTitle").appendChild(groupCallActions);
+
+ $("addGroupId").value=group.id;
+
+ document.querySelectorAll("#groupList .chat-target").forEach(el=>
+  el.classList.remove("active")
+ );
+
+ await loadGroupMessages();
+
+ if(groupRealtimeChannel)await db.removeChannel(groupRealtimeChannel);
+
+ groupRealtimeChannel=db.channel("group-"+group.id)
+  .on("postgres_changes",{
+   event:"INSERT",
+   schema:"public",
+   table:"group_messages",
+   filter:"group_id=eq."+group.id
+  },()=>loadGroupMessages())
+  .subscribe();
+}
+
+async function loadGroupMessages(){
+ if(!activeGroup)return;
+
+ const box=$("groupMessages");
+
+ const {data,error}=await db.from("group_messages")
+  .select("id,sender_id,content,created_at,attachment_name,attachment_path,attachment_type,attachment_size")
+  .eq("group_id",activeGroup)
+  .order("created_at",{ascending:true})
+  .limit(100);
+
+ if(error){
+  box.textContent="Lỗi tải tin nhắn nhóm: "+error.message;
+  return;
+ }
+
+ box.innerHTML="";
+
+ (data||[]).forEach(m=>{
+  const bubble=document.createElement("div");
+  bubble.className="bubble"+(m.sender_id===currentUser.id?" mine":"");
+
+  const content=document.createElement("div");
+  content.textContent=m.content||"";
+  bubble.append(content);
+
+  if(m.attachment_path)appendAttachment(bubble,m);
+
+  const time=document.createElement("small");
+  time.textContent=new Date(m.created_at).toLocaleString("vi-VN");
+
+  bubble.append(time);
+  box.append(bubble);
+ });
+
+ if(!data?.length){
+  box.innerHTML='<div class="empty">Nhóm chưa có tin nhắn.</div>';
+ }
+
+ box.scrollTop=box.scrollHeight;
+}
+
+async function sendGroupMessage(){
+ const content=$("groupInput").value.trim();
+
+ if(!activeGroup)return notice("Hãy chọn nhóm trước.","error");
+ if(!content)return;
+
+ const {error}=await db.from("group_messages").insert({
+  group_id:activeGroup,
+  sender_id:currentUser.id,
+  content
+ });
+
+ if(error)return notice("Không gửi được tin nhắn nhóm: "+error.message,"error");
+
+ $("groupInput").value="";
+ await loadGroupMessages();
+}
+
+async function addGroupMember(){
+ const groupId=$("addGroupId").value.trim();
+ const userId=$("addUserId").value.trim();
+
+ if(!groupId||!userId)return notice("Nhập ID nhóm và ID tài khoản.","error");
+
+ const {error}=await db.rpc("add_group_member",{
+  p_group_id:groupId,
+  p_user_id:userId
+ });
+
+ if(error)return notice("Không thêm được thành viên: "+error.message,"error");
+
+ $("addUserId").value="";
+ notice("Đã thêm thành viên vào nhóm!");
+
+ await loadGroups();
+}
+
+/* STORAGE: CHUẨN HÓA TÊN FILE */
+function normalizeStorageName(name){
+ return String(name||"file")
+  .normalize("NFD")
+  .replace(/[\u0300-\u036f]/g,"")
+  .replace(/đ/g,"d")
+  .replace(/Đ/g,"D")
+  .replace(/[^a-zA-Z0-9._-]/g,"_")
+  .replace(/_+/g,"_")
+  .replace(/^[_\.]+|[_\.]+$/g,"")
+  .slice(-180)||"file";
+}
+
+/* TÀI LIỆU: UPLOAD FILE */
+async function uploadFile(){
+ const file=$("fileInput").files[0];
+ const status=$("uploadStatus");
+ const button=$("uploadFileBtn");
+
+ if(!file){
+  status.textContent="Chưa chọn file.";
+  return;
+ }
+
+ if(file.size>50*1024*1024){
+  status.textContent="File vượt quá giới hạn 50 MB.";
+  return;
+ }
+
+ if(!currentUser){
+  status.textContent="Mày chưa đăng nhập.";
+  return;
+ }
+
+ button.disabled=true;
+ status.textContent="Đang tải lên...";
+
+ const safeName=normalizeStorageName(file.name);
+ const path=currentUser.id+"/"+Date.now()+"_"+safeName;
+
+ const {data,error}=await db.storage.from("study-files").upload(path,file,{
+  upsert:false,
+  contentType:file.type||"application/octet-stream"
+ });
+
+ button.disabled=false;
+
+ if(error){
+  status.textContent="Lỗi tải lên: "+error.message;
+  return;
+ }
+
+ status.textContent="Đã tải lên thành công!";
+ $("fileInput").value="";
+ $("fileSearch").value="";
+
+ await loadLibraryFiles();
+}
+
+/* TÀI LIỆU: HIỂN THỊ FILE */
+function getDisplayFileName(storageName){
+ return String(storageName||"").replace(/^\d{10,}_/,"");
+}
+
+function getFileExtension(name){
+ const clean=String(name||"").split("?")[0];
+ const dot=clean.lastIndexOf(".");
+ return dot>=0?clean.substring(dot+1).toUpperCase():"FILE";
+}
+
+function formatDate(dateValue){
+ if(!dateValue)return "Không rõ ngày tải lên";
+
+ const date=new Date(dateValue);
+
+ if(Number.isNaN(date.getTime()))return "Không rõ ngày tải lên";
+
+ return date.toLocaleString("vi-VN");
+}
+
+function escapeHTML(value){
+ return String(value??"").replace(/[&<>"']/g,char=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[char]));
+}
+
+async function loadLibraryFiles(){
+ if(!currentUser)return;
+
+ const box=$("libraryFileList");
+ box.innerHTML='<div class="file-loading">Đang tải danh sách tài liệu...</div>';
+ $("fileCount").textContent="Đang tải...";
+
+ const {data,error}=await db.storage.from("study-files").list(currentUser.id,{
+  limit:1000,
+  offset:0,
+  sortBy:{column:"created_at",order:"desc"}
+ });
+
+ if(error){
+  box.innerHTML='<div class="empty">Không thể tải danh sách tài liệu: '+escapeHTML(error.message)+'</div>';
+  $("fileCount").textContent="Không tải được danh sách";
+  return;
+ }
+
+ libraryFiles=(data||[])
+  .filter(file=>file.name&&file.id)
+  .map(file=>({
+   ...file,
+   path:currentUser.id+"/"+file.name,
+   displayName:getDisplayFileName(file.name)
+  }))
+  .sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+
+ $("fileCount").textContent=libraryFiles.length+" tài liệu";
+
+ renderLibraryFiles(libraryFiles);
+}
+
+function renderLibraryFiles(files){
+ const box=$("libraryFileList");
+ box.innerHTML="";
+
+ if(!files.length){
+  box.innerHTML='<div class="empty">Chưa có tài liệu nào. Hãy tải file đầu tiên lên nhé!</div>';
+  return;
+ }
+
+ files.forEach(file=>{
+  const row=document.createElement("div");
+  row.className="library-file";
+
+  const symbol=document.createElement("div");
+  symbol.className="file-symbol";
+  symbol.textContent=getFileExtension(file.displayName).slice(0,6);
+
+  const info=document.createElement("div");
+  info.className="file-info";
+
+  const name=document.createElement("a");
+  name.href="#";
+  name.className="file-name";
+  name.textContent=file.displayName;
+  name.title="Nhấn để tải file về máy";
+
+  name.onclick=event=>{
+   event.preventDefault();
+   downloadLibraryFile(file.path,file.displayName);
+  };
+
+  const meta=document.createElement("div");
+  meta.className="file-meta";
+
+  const size=file.metadata?.size?formatFileSize(file.metadata.size):"Không rõ dung lượng";
+
+  meta.textContent=getFileExtension(file.displayName)+" · "+size+" · Tải lên: "+formatDate(file.created_at);
+
+  info.append(name,meta);
+
+  const actions=document.createElement("div");
+  actions.className="file-actions";
+
+  const download=document.createElement("button");
+  download.className="btn small";
+  download.textContent="Tải xuống";
+  download.onclick=()=>downloadLibraryFile(file.path,file.displayName);
+
+  const remove=document.createElement("button");
+  remove.className="btn red small";
+  remove.textContent="Xóa";
+  remove.onclick=()=>deleteLibraryFile(file.path,file.displayName,remove);
+
+  actions.append(download,remove);
+  row.append(symbol,info,actions);
+  box.append(row);
+ });
+}
+
+function filterLibraryFiles(){
+ const keyword=$("fileSearch").value.trim().toLowerCase();
+
+ const filtered=libraryFiles.filter(file=>
+  file.displayName.toLowerCase().includes(keyword)
+ );
+
+ $("fileCount").textContent=filtered.length+" / "+libraryFiles.length+" tài liệu";
+
+ renderLibraryFiles(filtered);
+}
+
+/* TÀI LIỆU: DOWNLOAD FILE */
+async function downloadLibraryFile(path,fileName){
+ if(!currentUser)return notice("Mày chưa đăng nhập.","error");
+
+ notice("Đang chuẩn bị tải tài liệu...");
+
+ const {data,error}=await db.storage.from("study-files").download(path);
+
+ if(error){
+  notice("Không tải được file: "+error.message,"error");
+  return;
+ }
+
+ try{
+  const blobUrl=URL.createObjectURL(data);
+
+  const link=document.createElement("a");
+  link.href=blobUrl;
+  link.download=fileName||"tai-lieu";
+
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+
+  setTimeout(()=>URL.revokeObjectURL(blobUrl),60000);
+
+  notice("Đã bắt đầu tải xuống: "+fileName);
+ }catch(e){
+  notice("Lỗi tải file: "+e.message,"error");
+ }
+}
+
+/* TÀI LIỆU: DELETE FILE */
+async function deleteLibraryFile(path,fileName,button){
+ if(!confirm('Mày có chắc muốn xóa tài liệu "'+fileName+'" không?'))return;
+
+ if(button)button.disabled=true;
+
+ const {error}=await db.storage.from("study-files").remove([path]);
+
+ if(error){
+  if(button)button.disabled=false;
+  notice("Không xóa được tài liệu: "+error.message,"error");
+  return;
+ }
+
+ notice("Đã xóa tài liệu: "+fileName);
+
+ await loadLibraryFiles();
+}
+/* =====================================================
+   VIDEO CALL / VOICE CALL - WEBRTC + SUPABASE REALTIME
+===================================================== */
+
+function callTopicForDirect(otherUserId){
+ const ids=[currentUser.id,otherUserId].sort();
+ return "call:direct:"+ids[0]+":"+ids[1];
+}
+
+function setCallStatus(text){
+ $("callStatus").textContent=text;
+}
+
+function showCallUI(title,status){
+ $("callTitle").textContent=title||"Cuộc gọi STUDYHUB";
+ setCallStatus(status||"Đang kết nối...");
+ $("callOverlay").classList.remove("hidden");
+}
+
+function hideCallUI(){
+ $("callOverlay").classList.add("hidden");
+ $("callVideos").innerHTML="";
+}
+
+function addCallTile(id,name,stream,isLocal=false){
+ let tile=document.getElementById("call-tile-"+id);
+
+ if(!tile){
+  tile=document.createElement("div");
+  tile.className="call-tile";
+  tile.id="call-tile-"+id;
+
+  const video=document.createElement("video");
+  video.autoplay=true;
+  video.playsInline=true;
+  video.muted=!!isLocal;
+
+  const label=document.createElement("div");
+  label.className="call-person";
+  label.textContent=name||"Thành viên";
+
+  tile.append(video,label);
+  $("callVideos").append(tile);
+ }
+
+ const video=tile.querySelector("video");
+
+ if(stream&&video.srcObject!==stream){
+  video.srcObject=stream;
+ }
+
+ if(!isLocal&&stream&&!stream.getVideoTracks().length){
+  video.style.display="none";
+
+  let audio=tile.querySelector("audio");
+
+  if(!audio){
+   audio=document.createElement("audio");
+   audio.autoplay=true;
+   tile.append(audio);
+  }
+
+  audio.srcObject=stream;
+  tile.style.minHeight="70px";
+ }
+}
+
+function sendRoomEvent(event,payload){
+ if(!callRoomChannel)return Promise.resolve();
+
+ return callRoomChannel.send({
+  type:"broadcast",
+  event,
+  payload
+ });
+}
+
+async function sendInboxEvent(userId,event,payload){
+ const {error}=await db.rpc("studyhub_send_call_event",{
+  p_target_user:userId,
+  p_event:event,
+  p_payload:payload||{}
+ });
+
+ if(error)throw error;
+}
+
+function startCallInbox(){
+ if(!currentUser)return;
+
+ if(callInboxChannel)db.removeChannel(callInboxChannel);
+
+ callInboxChannel=db.channel(
+  "call:inbox:"+currentUser.id,
+  {config:{private:true}}
+ )
+  .on("broadcast",{event:"invite"},({payload})=>{
+   if(!payload||payload.from===currentUser.id)return;
+
+   if(callState||pendingCallInvite){
+    sendInboxEvent(payload.from,"busy",{
+     to:payload.from,
+     name:displayName
+    }).catch(()=>{});
+
+    return;
+   }
+
+   pendingCallInvite=payload;
+
+   $("incomingCallTitle").textContent=
+    payload.mode==="video"?"Cuộc gọi video đến":"Cuộc gọi thoại đến";
+
+   $("incomingCallText").textContent=
+    (payload.fromName||"Một thành viên")+
+    " mời mày tham gia "+
+    (payload.roomType==="group"?"cuộc gọi nhóm":"cuộc gọi riêng")+".";
+
+   $("incomingCallOverlay").classList.remove("hidden");
+  })
+  .on("broadcast",{event:"accepted"},({payload})=>{
+   if(payload?.to===currentUser.id){
+    notice((payload.name||"Bạn bè")+" đã tham gia cuộc gọi.");
+   }
+  })
+  .on("broadcast",{event:"declined"},({payload})=>{
+   if(payload?.to===currentUser.id){
+    notice((payload.name||"Người nhận")+" đã từ chối cuộc gọi.","error");
+   }
+  })
+  .on("broadcast",{event:"busy"},({payload})=>{
+   if(payload?.to===currentUser.id){
+    notice((payload.name||"Người nhận")+" hiện đang bận.","error");
+   }
+  })
+  .subscribe(status=>{
+   if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){
+    console.error("Call inbox:",status);
+   }
+  });
+}
+
+async function startDirectCall(person,mode){
+ if(!person?.id||person.id===currentUser.id)return;
+
+ if(callState){
+  return notice("Mày đang ở trong một cuộc gọi khác.","error");
+ }
+
+ await beginCall({
+  topic:callTopicForDirect(person.id),
+  roomType:"direct",
+  roomId:person.id,
+  mode,
+  title:(mode==="video"?"Video call với ":"Cuộc gọi thoại với ")+
+   (person.display_name||"Thành viên"),
+  invitees:[person.id],
+  isCaller:true
+ });
+}
+
+async function startGroupCall(group,mode){
+ if(!group?.id)return;
+
+ if(callState){
+  return notice("Mày đang ở trong một cuộc gọi khác.","error");
+ }
+
+ const {data:members,error}=await db.from("group_members")
+  .select("user_id")
+  .eq("group_id",group.id);
+
+ if(error){
+  return notice("Không lấy được thành viên nhóm: "+error.message,"error");
+ }
+
+ const invitees=[...new Set(
+  (members||[])
+   .map(x=>x.user_id)
+   .filter(id=>id!==currentUser.id)
+ )];
+
+ if(invitees.length+1>CALL_MAX_GROUP_PARTICIPANTS){
+  return notice(
+   "Gọi nhóm kiểu mesh hiện giới hạn "+
+   CALL_MAX_GROUP_PARTICIPANTS+
+   " người tính cả mày. Nhóm này có "+
+   (invitees.length+1)+" người.",
+   "error"
+  );
+ }
+
+ if(!invitees.length){
+  return notice("Nhóm chưa có thành viên nào khác để gọi.","error");
+ }
+
+ await beginCall({
+  topic:"call:group:"+group.id,
+  roomType:"group",
+  roomId:group.id,
+  mode,
+  title:(mode==="video"?"Gọi nhóm video: ":"Gọi nhóm thoại: ")+group.name,
+  invitees,
+  isCaller:true
+ });
+}
+
+async function beginCall(options){
+ if(!currentUser)return;
+
+ if(!navigator.mediaDevices?.getUserMedia){
+  return notice(
+   "Trình duyệt không hỗ trợ camera/micro hoặc trang chưa chạy trên HTTPS/localhost.",
+   "error"
+  );
+ }
+
+ try{
+  callLocalStream=await navigator.mediaDevices.getUserMedia({
+   audio:true,
+   video:options.mode==="video"
+  });
+ }catch(error){
+  callLocalStream=null;
+  return notice("Không thể truy cập camera/micro: "+error.message,"error");
+ }
+
+ callState={...options,startedAt:Date.now()};
+ callPeers=new Map();
+ callRemoteNames=new Map();
+ callIsEnding=false;
+
+ showCallUI(options.title,"Đang kết nối phòng gọi...");
+ addCallTile("local",displayName,callLocalStream,true);
+
+ $("cameraToggle").classList.toggle("hidden",options.mode==="audio");
+ $("cameraToggle").textContent="Tắt camera";
+ $("micToggle").textContent="Tắt mic";
+
+ callRoomChannel=db.channel(options.topic,{config:{private:true}})
+  .on("broadcast",{event:"peer-ready"},({payload})=>handlePeerReady(payload))
+  .on("broadcast",{event:"signal"},({payload})=>handleCallSignal(payload))
+  .on("broadcast",{event:"call-ended"},({payload})=>{
+   if(payload?.from!==currentUser.id){
+    endCall(false);
+   }
+  })
+  .on("broadcast",{event:"call-declined"},({payload})=>{
+   if(payload?.from!==currentUser.id){
+    notice((payload?.name||"Một thành viên")+" đã từ chối cuộc gọi.","error");
+   }
+  })
+  .subscribe(async status=>{
+   if(status==="SUBSCRIBED"){
+    setCallStatus("Đã vào phòng. Đang tìm người tham gia...");
+
+    await sendRoomEvent("peer-ready",{
+     id:currentUser.id,
+     name:displayName,
+     mode:options.mode,
+     joinedAt:callState.startedAt
+    });
+
+    if(options.isCaller){
+     for(const id of options.invitees){
+      try{
+       await sendInboxEvent(id,"invite",{
+        from:currentUser.id,
+        fromName:displayName,
+        roomTopic:options.topic,
+        roomType:options.roomType,
+        roomId:options.roomId,
+        mode:options.mode,
+        title:options.title,
+        createdAt:Date.now()
+       });
+      }catch(e){
+       console.error("Invite:",e.message);
+      }
+     }
+
+     setCallStatus("Đang chờ người khác tham gia...");
+    }else{
+     if(options.callerId){
+      sendInboxEvent(options.callerId,"accepted",{
+       name:displayName
+      }).catch(()=>{});
+     }
+    }
+   }else if(status==="CHANNEL_ERROR"||status==="TIMED_OUT"){
+    notice("Không thể vào phòng gọi. Kiểm tra quyền Realtime/RLS: "+status,"error");
+    endCall(false);
+   }
+  });
+}
+
+async function acceptIncomingCall(){
+ const invite=pendingCallInvite;
+
+ if(!invite)return;
+
+ $("incomingCallOverlay").classList.add("hidden");
+ pendingCallInvite=null;
+
+ await beginCall({
+  topic:invite.roomTopic,
+  roomType:invite.roomType,
+  roomId:invite.roomId,
+  mode:invite.mode,
+  title:invite.title||"Cuộc gọi STUDYHUB",
+  invitees:[],
+  isCaller:false,
+  callerId:invite.from
+ });
+}
+
+async function declineIncomingCall(){
+ const invite=pendingCallInvite;
+
+ pendingCallInvite=null;
+ $("incomingCallOverlay").classList.add("hidden");
+
+ if(invite?.from){
+  try{
+   await sendInboxEvent(invite.from,"declined",{
+    to:invite.from,
+    name:displayName
+   });
+  }catch(e){
+   console.error(e);
+  }
+
+  if(invite.roomTopic){
+   const temp=db.channel(invite.roomTopic,{config:{private:true}});
+
+   temp.subscribe(async status=>{
+    if(status==="SUBSCRIBED"){
+     await temp.send({
+      type:"broadcast",
+      event:"call-declined",
+      payload:{
+       from:currentUser.id,
+       name:displayName
+      }
+     });
+
+     await db.removeChannel(temp);
+    }
+   });
+  }
+ }
+}
+
+/*
+  ĐÀM PHÁN WEBRTC:
+  Người đã vào phòng trước sẽ tạo offer cho người mới.
+  Cách này tránh phụ thuộc vào việc UUID nào lớn hơn,
+  đồng thời hỗ trợ nhiều cặp kết nối trong cuộc gọi nhóm.
+*/
+async function handlePeerReady(payload){
+ if(!callState||!payload?.id||payload.id===currentUser.id)return;
+
+ callRemoteNames.set(payload.id,payload.name||"Thành viên");
+
+ setCallStatus("Đang kết nối với "+callRemoteNames.get(payload.id)+"...");
+
+ const remoteJoinedAt=Number(payload.joinedAt)||Date.now();
+ const localJoinedAt=Number(callState.startedAt)||Date.now();
+
+ const localShouldOffer=
+  localJoinedAt<remoteJoinedAt||
+  (
+   localJoinedAt===remoteJoinedAt&&
+   currentUser.id.localeCompare(payload.id)<0
+  );
+
+ if(!localShouldOffer)return;
+
+ const pc=await getOrCreatePeer(payload.id,payload.name);
+
+ if(pc.signalingState==="stable"){
+  try{
+   const offer=await pc.createOffer();
+   await pc.setLocalDescription(offer);
+
+   await sendRoomEvent("signal",{
+    type:"offer",
+    from:currentUser.id,
+    to:payload.id,
+    sdp:pc.localDescription
+   });
+  }catch(e){
+   console.error("Create offer:",e);
+  }
+ }
+}
+
+async function getOrCreatePeer(peerId,peerName){
+ if(callPeers.has(peerId)){
+  return callPeers.get(peerId).pc;
+ }
+
+ const pc=new RTCPeerConnection({
+  iceServers:CALL_ICE_SERVERS
+ });
+
+ callPeers.set(peerId,{
+  pc,
+  candidates:[]
+ });
+
+ if(callLocalStream){
+  callLocalStream.getTracks().forEach(track=>{
+   pc.addTrack(track,callLocalStream);
+  });
+ }
+
+ pc.onicecandidate=event=>{
+  if(event.candidate){
+   sendRoomEvent("signal",{
+    type:"candidate",
+    from:currentUser.id,
+    to:peerId,
+    candidate:event.candidate
+   });
+  }
+ };
+
+ pc.ontrack=event=>{
+  const stream=event.streams?.[0]||new MediaStream([event.track]);
+
+  addCallTile(
+   peerId,
+   callRemoteNames.get(peerId)||peerName||"Thành viên",
+   stream,
+   false
+  );
+ };
+
+ pc.onconnectionstatechange=()=>{
+  if(pc.connectionState==="connected"){
+   setCallStatus(
+    "Đã kết nối với "+(callRemoteNames.get(peerId)||"thành viên")
+   );
+  }else if(["failed","disconnected"].includes(pc.connectionState)){
+   setCallStatus(
+    "Kết nối với "+
+    (callRemoteNames.get(peerId)||"thành viên")+
+    " bị gián đoạn. Kiểm tra TURN, mạng và quyền Realtime."
+   );
+  }
+ };
+
+ return pc;
+}
+
+async function handleCallSignal(payload){
+ if(!callState||!payload||payload.to!==currentUser.id||payload.from===currentUser.id){
+  return;
+ }
+
+ const peerId=payload.from;
+
+ const pc=await getOrCreatePeer(
+  peerId,
+  callRemoteNames.get(peerId)
+ );
+
+ try{
+  if(payload.type==="offer"){
+   await pc.setRemoteDescription(
+    new RTCSessionDescription(payload.sdp)
+   );
+
+   const answer=await pc.createAnswer();
+   await pc.setLocalDescription(answer);
+
+   await sendRoomEvent("signal",{
+    type:"answer",
+    from:currentUser.id,
+    to:peerId,
+    sdp:pc.localDescription
+   });
+
+   const pending=callPeers.get(peerId)?.candidates||[];
+
+   for(const c of pending){
+    await pc.addIceCandidate(new RTCIceCandidate(c));
+   }
+
+   if(callPeers.has(peerId)){
+    callPeers.get(peerId).candidates=[];
+   }
+  }else if(payload.type==="answer"){
+   if(pc.signalingState==="have-local-offer"){
+    await pc.setRemoteDescription(
+     new RTCSessionDescription(payload.sdp)
+    );
+
+    const pending=callPeers.get(peerId)?.candidates||[];
+
+    for(const c of pending){
+     await pc.addIceCandidate(new RTCIceCandidate(c));
+    }
+
+    if(callPeers.has(peerId)){
+     callPeers.get(peerId).candidates=[];
+    }
+   }
+  }else if(payload.type==="candidate"&&payload.candidate){
+   if(pc.remoteDescription){
+    await pc.addIceCandidate(
+     new RTCIceCandidate(payload.candidate)
+    );
+   }else{
+    callPeers.get(peerId).candidates.push(payload.candidate);
+   }
+  }
+ }catch(error){
+  console.error("WebRTC signal:",error);
+ }
+}
+
+function toggleCallMic(){
+ const track=callLocalStream?.getAudioTracks()[0];
+
+ if(!track)return;
+
+ track.enabled=!track.enabled;
+
+ $("micToggle").textContent=track.enabled?"Tắt mic":"Bật mic";
+}
+
+function toggleCallCamera(){
+ const track=callLocalStream?.getVideoTracks()[0];
+
+ if(!track)return;
+
+ track.enabled=!track.enabled;
+
+ $("cameraToggle").textContent=track.enabled?"Tắt camera":"Bật camera";
+}
+
+async function endCall(notifyOthers=true){
+ if(callIsEnding)return;
+
+ callIsEnding=true;
+
+ if(notifyOthers&&callState&&callRoomChannel){
+  try{
+   await callRoomChannel.send({
+    type:"broadcast",
+    event:"call-ended",
+    payload:{from:currentUser?.id}
+   });
+  }catch(e){}
+ }
+
+ callPeers.forEach(({pc})=>{
+  try{
+   pc.ontrack=null;
+   pc.close();
+  }catch(e){}
+ });
+
+ callPeers.clear();
+
+ if(callLocalStream){
+  callLocalStream.getTracks().forEach(track=>track.stop());
+  callLocalStream=null;
+ }
+
+ if(callRoomChannel){
+  try{
+   await db.removeChannel(callRoomChannel);
+  }catch(e){}
+
+  callRoomChannel=null;
+ }
+
+ callState=null;
+ callRemoteNames.clear();
+ hideCallUI();
+
+ $("micToggle").textContent="Tắt mic";
+ $("cameraToggle").textContent="Tắt camera";
+
+ callIsEnding=false;
+
+ if(currentUser)notice("Đã kết thúc cuộc gọi.");
+}
+
+window.addEventListener("beforeunload",()=>{
+ if(callLocalStream){
+  callLocalStream.getTracks().forEach(track=>track.stop());
+ }
+});
+
+/* ADMIN */
+async function checkAdmin(){
+ const {data,error}=await db.rpc("is_studyhub_admin");
+
+ if(error){
+  console.error("Admin check:",error.message);
+  $("adminPanel").classList.add("hidden");
+  return;
+ }
+
+ $("adminPanel").classList.toggle("hidden",data!==true);
+}
+
+async function loadAuthAccounts(){
+ const box=$("authAccounts");
+
+ box.innerHTML='<div class="empty">Đang tải danh sách...</div>';
+
+ const {data,error}=await db.rpc("admin_list_auth_accounts");
+
+ if(error){
+  box.textContent="Không có quyền hoặc có lỗi: "+error.message;
+  return;
+ }
+
+ box.innerHTML="";
+
+ if(!data?.length){
+  box.innerHTML='<div class="empty">Chưa có tài khoản.</div>';
+  return;
+ }
+
+ data.forEach(account=>{
+  const row=document.createElement("div");
+  row.className="item";
+
+  const details=document.createElement("div");
+
+  const email=document.createElement("div");
+  email.className="member-name";
+  email.textContent=account.email||"Không có email";
+
+  const created=document.createElement("p");
+  created.className="muted";
+  created.textContent="Đăng ký: "+
+   (account.created_at?
+    new Date(account.created_at).toLocaleString("vi-VN"):
+    "Không rõ"
+   );
+
+  const login=document.createElement("p");
+  login.className="muted";
+  login.textContent="Đăng nhập gần nhất: "+
+   (account.last_sign_in_at?
+    new Date(account.last_sign_in_at).toLocaleString("vi-VN"):
+    "Chưa ghi nhận"
+   );
+
+  details.append(email,created,login);
+  row.append(details);
+  box.append(row);
+ });
+}
+
+/* ENTER TO SEND */
+function handleEnter(event,type){
+ if(event.key==="Enter"&&!event.shiftKey){
+  event.preventDefault();
+
+  if(type==="dm")sendDM();
+  if(type==="group")sendGroupMessage();
+ }
+}
+
+/* COPY ID */
+async function copyMyId(){
+ try{
+  await navigator.clipboard.writeText(currentUser.id);
+  notice("Đã sao chép ID tài khoản!");
+ }catch(e){
+  notice("Không thể sao chép. Hãy chọn và copy ID trong hồ sơ.","error");
+ }
+}
+
+/* AUTH STATE */
+db.auth.onAuthStateChange((event,session)=>{
+ if(session?.user){
+  currentUser=session.user;
+
+  if($("appPage").classList.contains("hidden")&&!openingApp){
+   openingApp=true;
+
+   setTimeout(async()=>{
+    await openApp();
+    openingApp=false;
+   },0);
+  }
+ }else if(event==="SIGNED_OUT"){
+  currentUser=null;
+ }
+});
+
+/* RESTORE SESSION */
+(async()=>{
+ const {data,error}=await db.auth.getSession();
+
+ if(error){
+  console.error(error.message);
+  return;
+ }
+
+ if(data.session){
+  currentUser=data.session.user;
+  await openApp();
+ }
+})();
+</script>
+</body>
+</html>
